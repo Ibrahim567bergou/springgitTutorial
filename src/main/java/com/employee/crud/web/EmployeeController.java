@@ -2,6 +2,8 @@ package com.employee.crud.web;
 
 
 import com.employee.crud.constant.RESPONSE;
+import com.employee.crud.entities.Employee;
+import com.employee.crud.repository.EmployeeRepository;
 import com.employee.crud.services.EmployeeService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +21,11 @@ import java.util.Map;
 public class EmployeeController {
 
     private final  EmployeeService employeeService;
+    private final EmployeeRepository employeeRepository;
 
     @PostMapping("save")
     public ResponseEntity<?> getEmployee(
-            @RequestParam(value = "reference", required = false) String reference,
+            @RequestParam(value = "reference", required = false) Integer reference,
             @RequestParam(value = "first_name", required = false) String FirstName,
             @RequestParam(value = "last_name", required = false) String LastName,
             @RequestParam(value = "email", required = false) String Email,
@@ -37,9 +40,18 @@ public class EmployeeController {
         return RESPONSE.RESPONSE_DATA(employeeService.saveEmployee(param));
     }
 
+    @DeleteMapping("delete")
+    public ResponseEntity<?> deleteEmployee(@RequestParam Integer reference)
+    {employeeService.deleteEmployee(this.getEmployee(reference).getId());
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("getAll")
     public ResponseEntity<?> getAll(){
         return RESPONSE.RESPONSE_DATA(employeeService.getAll());
     }
 
+    private Employee getEmployee(Integer reference){
+        return employeeRepository.findById(reference).orElseThrow(null);
+    }
 }
